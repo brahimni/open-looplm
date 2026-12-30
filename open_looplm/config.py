@@ -19,7 +19,7 @@ class LoopLMConfig:
     rope_base: float = 10_000.0
     norm_eps: float = 1e-6
     dropout: float = 0.0
-    beta_kl: float = 0.15
+    beta_kl: float = 0.10
 
     # Architectural & kernel switches
     norm_type: str = "sandwich"         # "sandwich" | "pre"
@@ -116,7 +116,7 @@ class LoopLMConfig:
         return cls._build_preset(dict(
             vocab_size=49_152, hidden_size=640, num_layers=12, num_heads=5,
             intermediate_size=1664, max_seq_len=2048, max_recurrent_steps=4,
-            beta_kl=0.15,
+            beta_kl=0.10,
         ), kwargs)
 
     @classmethod
@@ -125,7 +125,7 @@ class LoopLMConfig:
         return cls._build_preset(dict(
             vocab_size=49_152, hidden_size=1024, num_layers=16, num_heads=8,
             intermediate_size=2688, max_seq_len=2048, max_recurrent_steps=4,
-            beta_kl=0.15,
+            beta_kl=0.10,
         ), kwargs)
 
     @classmethod
@@ -133,7 +133,7 @@ class LoopLMConfig:
         return cls._build_preset(dict(
             vocab_size=49_152, hidden_size=768, num_layers=16, num_heads=12,
             intermediate_size=1920, max_seq_len=2048, max_recurrent_steps=4,
-            beta_kl=0.15,
+            beta_kl=0.10,
         ), kwargs)
 
     @classmethod
@@ -141,7 +141,7 @@ class LoopLMConfig:
         return cls._build_preset(dict(
             vocab_size=49_152, hidden_size=1280, num_layers=24, num_heads=10,
             intermediate_size=3072, max_seq_len=2048, max_recurrent_steps=4,
-            beta_kl=0.15,
+            beta_kl=0.10,
         ), kwargs)
 
     @classmethod
@@ -150,7 +150,7 @@ class LoopLMConfig:
         return cls._build_preset(dict(
             vocab_size=49_152, hidden_size=1792, num_layers=24, num_heads=14,
             intermediate_size=4864, max_seq_len=2048, max_recurrent_steps=4,
-            beta_kl=0.15,
+            beta_kl=0.10,
         ), kwargs)
 
     @classmethod

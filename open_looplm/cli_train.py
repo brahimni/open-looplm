@@ -138,7 +138,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--decay-steps", type=int, default=0)
     p.add_argument("--min-lr-ratio", type=float, default=0.1)
     p.add_argument("--max-steps", type=int, default=15_260)
-    p.add_argument("--beta-kl", type=float, default=0.15)
+    p.add_argument("--beta-kl", type=float, default=0.10)
     p.add_argument("--loop-curriculum-steps", type=int, default=0)
     p.add_argument("--loop-curriculum-t", type=int, default=2)
 

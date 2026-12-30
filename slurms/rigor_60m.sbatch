@@ -35,6 +35,7 @@ NORM_TYPE="${NORM_TYPE:-sandwich}"       # sandwich | pre
 OPTIMIZER="${OPTIMIZER:-muon}"           # adamw | muon | dion2
 LR="${LR:-6e-4}"
 MUON_LR="${MUON_LR:-}"
+BETA_KL="${BETA_KL:-0.1}"
 USE_FP8="${USE_FP8:-1}"                  # 1 | 0
 FP32_GA="${FP32_GA:-0}"                  # 0 | 1
 NO_AFFINE="${NO_AFFINE:-0}"              # 0 | 1
@@ -76,6 +77,7 @@ ARGS=(
   --norm-type "${NORM_TYPE}"
   --optimizer "${OPTIMIZER}"
   --lr "${LR}"
+  --beta-kl "${BETA_KL}"
   --seed "${SEED}"
   --lr-schedule wsd
   --warmup-steps 200

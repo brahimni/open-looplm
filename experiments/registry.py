@@ -45,6 +45,7 @@ class ExperimentSpec:
     grad_accum: int = 8
     optimizer: str = "muon"
     lr: float = 6e-4
+    beta_kl: float = 0.1
     norm_type: str = "sandwich"
     use_fp8: bool = True
     fp32_grad_accum: bool = False
@@ -80,6 +81,7 @@ class ExperimentSpec:
             "--norm-type", self.norm_type,
             "--optimizer", self.optimizer,
             "--lr", f"{self.lr:g}",
+            "--beta-kl", f"{self.beta_kl:g}",
             "--seed", str(self.seed),
             "--lr-schedule", "wsd",
             "--warmup-steps", "200",
@@ -175,6 +177,37 @@ EXPERIMENTS: dict[str, ExperimentSpec] = {
             num_steps=1,
             max_steps=61_040,
             milestone_steps=RQ2_60M_T1_FLOP_MILESTONES,
+        ),
+        ExperimentSpec(
+            exp_id="EXP-001a-v2-60m-seed44-b010",
+            rq="RQ3",
+            title="3rd random seed for 60m_core FastMuon at beta_kl=0.10 (Ouro Stage-1a)",
+            hypothesis="Matches Wave-1 beta_kl=0.10 to measure true 3-seed variance across init+data order.",
+            decision_rule="Report 3-seed mean/std at beta_kl=0.10 alongside paired same-seed CIs.",
+            seed=44,
+            beta_kl=0.1,
+        ),
+        ExperimentSpec(
+            exp_id="EXP-001c-v2-60m-prenorm-b010",
+            rq="RQ3",
+            title="Unconfounded Pre-Norm vs Sandwich-Norm (AdamW 6e-4, beta_kl=0.10)",
+            hypothesis="Eliminates the beta_kl=0.15 vs 0.10 confound from EXP-001c to test Pre-Norm vs Wave-1 Sandwich.",
+            decision_rule="Keep Sandwich-Norm if Pre-Norm loses with 95% CI excluding 0.",
+            optimizer="adamw",
+            lr=6e-4,
+            beta_kl=0.1,
+            norm_type="pre",
+        ),
+        ExperimentSpec(
+            exp_id="EXP-002a-v2-rq2-60m-t4-b010",
+            rq="RQ1/RQ2",
+            title="Primary RQ2 60m_core T=4 LoopLM at beta_kl=0.10 with 13 BF16 milestones",
+            hypothesis="Matches Ouro Stage-1a beta_kl=0.10 and Wave-1 seed42 (1.0319, mean_exit~2.85) with full 13-milestone dynamics.",
+            decision_rule="Primary RQ2 T=4 trajectory baseline; compare directly against EXP-002b/c T=1 controls.",
+            num_steps=4,
+            max_steps=15_260,
+            beta_kl=0.1,
+            milestone_steps=RQ2_60M_T4_MILESTONES,
         ),
         # ── EXP-003: 60m_core 3-Mix Screen & Loop Curriculum Gate ────────────
         ExperimentSpec(

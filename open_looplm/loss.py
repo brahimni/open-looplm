@@ -56,7 +56,7 @@ def stage1_loss(
     halt_hazards: list[Tensor],
     targets: Tensor,
     *,
-    beta_kl: float = 0.15,
+    beta_kl: float = 0.10,
     ignore_index: int = -100,
 ) -> tuple[Tensor, Stage1Metrics]:
     """Eager Ouro Stage-I objective: `E_{p(t|x)}[NLL_t] - beta_kl * H(p(.|x))`."""
@@ -95,7 +95,7 @@ def stage1_loss_fused(
     halt_hazards: list[Tensor],
     targets: Tensor,
     *,
-    beta_kl: float = 0.15,
+    beta_kl: float = 0.10,
     ignore_index: int = -100,
     chunk_size: int = 4096,
 ) -> tuple[Tensor, Stage1Metrics]:

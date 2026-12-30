@@ -130,7 +130,7 @@ class TrainConfig:
     decay_steps: int = 0
     max_steps: int = 15_260
     grad_accum_steps: int = 8
-    beta_kl: float = 0.15
+    beta_kl: float = 0.10
     num_recurrent_steps: int | None = None
     loop_curriculum_steps: int = 0
     loop_curriculum_t: int = 2

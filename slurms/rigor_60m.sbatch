@@ -43,6 +43,7 @@ CURRIC_PCT="${CURRIC_PCT:-0}"            # 0 or 30
 EVAL_EVERY="${EVAL_EVERY:-1000}"
 MILESTONE_STEPS="${MILESTONE_STEPS:-}"
 EVAL_ONLY_MILESTONES="${EVAL_ONLY_MILESTONES:-1}"
+EXP_ID="${EXP_ID:-}"
 DECAY_STEPS=$(( MAX_STEPS / 10 ))
 SAVE_EVERY="${SAVE_EVERY:-$(( MAX_STEPS < 5000 ? MAX_STEPS : 5000 ))}"
 
@@ -86,6 +87,9 @@ ARGS=(
   --output-dir "${OUT_DIR}"
 )
 
+if [[ -n "${EXP_ID}" ]]; then
+  ARGS+=(--exp-id "${EXP_ID}")
+fi
 if [[ -n "${MUON_LR}" ]]; then
   ARGS+=(--muon-lr "${MUON_LR}")
 fi

@@ -27,9 +27,12 @@ def get_cached_cos_sin(
     if cached is not None and cached[0].shape[0] >= t_needed:
         return cached
     t_alloc = max(t_needed, cached[0].shape[0] * 2 if cached is not None else t_needed)
-    inv = 1.0 / (float(base) ** (torch.arange(0, d, 2, device=device, dtype=torch.float32) / d))
-    ang = torch.arange(t_alloc, device=device, dtype=torch.float32)[:, None] * inv
-    pair = (ang.cos().contiguous(), ang.sin().contiguous())
+    inv = 1.0 / (float(base) ** (torch.arange(0, d, 2, dtype=torch.float32) / d))
+    ang = torch.arange(t_alloc, dtype=torch.float32)[:, None] * inv
+    pair = (
+        ang.cos().to(device=device, dtype=torch.float32).contiguous(),
+        ang.sin().to(device=device, dtype=torch.float32).contiguous(),
+    )
     if len(_ROPE_CACHE) >= _MAX_CACHE_ENTRIES and key not in _ROPE_CACHE:
         _ROPE_CACHE.clear()
     _ROPE_CACHE[key] = pair

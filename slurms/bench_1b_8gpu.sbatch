@@ -55,7 +55,7 @@ run_cfg() {
       --batch-size "${bsz}" \
       --grad-accum "${accum}" \
       --num-steps 4 \
-      --use-fp8 --fp32-grad-accum --norm-type sandwich --optimizer muon \
+      --use-fp8 --norm-type sandwich --optimizer muon \
       --lr 3e-4 --lr-schedule wsd --warmup-steps 5 --decay-steps 5 \
       --max-steps "${steps}" --log-every 5 --save-every "${steps}" --keep-last-k 2 \
       --seed 42 \
@@ -77,13 +77,13 @@ if steady:
   fi
 }
 
-run_cfg no_ckpt_b1 1 8 30
-run_cfg no_ckpt_b2 2 4 30
-run_cfg ckpt_loop_b2 2 4 30 --grad-checkpoint --ckpt-mode loop
-run_cfg no_ckpt_b1_compile 1 8 30 --compile
+# Production DDP configs (native overlapped BF16 bucketed allreduce + larger global batch to amortize PCIe)
+run_cfg no_ckpt_b2_prod 2 16 20
+run_cfg ckpt_loop_b4_prod 4 8 20 --grad-checkpoint --ckpt-mode loop
+run_cfg no_ckpt_b1_fp32ga 1 8 20 --fp32-grad-accum
 
 echo ""
-echo "--- Verifying --resume-from (step 30 -> step 36) on no_ckpt_b1 ---"
+echo "--- Verifying --resume-from (step 20 -> step 24) on no_ckpt_b2_prod ---"
 "${TORCHRUN}" --standalone --nproc_per_node="${NGPU}" -m open_looplm.cli_train \
   --preset 1b \
   --vocab-size 49152 \
@@ -92,14 +92,14 @@ echo "--- Verifying --resume-from (step 30 -> step 36) on no_ckpt_b1 ---"
   --mixture mix_a_marin_balanced \
   --shard-manifest "${MANIFEST}" \
   --seq-len 2048 \
-  --batch-size 1 \
-  --grad-accum 8 \
+  --batch-size 2 \
+  --grad-accum 16 \
   --num-steps 4 \
-  --use-fp8 --fp32-grad-accum --norm-type sandwich --optimizer muon \
+  --use-fp8 --norm-type sandwich --optimizer muon \
   --lr 3e-4 --lr-schedule wsd --warmup-steps 5 --decay-steps 5 \
-  --max-steps 36 --log-every 2 --save-every 36 --keep-last-k 2 \
+  --max-steps 24 --log-every 2 --save-every 24 --keep-last-k 2 \
   --seed 42 \
-  --resume-from "${OUT_BASE}/no_ckpt_b1/checkpoints/ckpt_0000030.pt" \
-  --output-dir "${OUT_BASE}/no_ckpt_b1"
+  --resume-from "${OUT_BASE}/no_ckpt_b2_prod/checkpoints/ckpt_0000020.pt" \
+  --output-dir "${OUT_BASE}/no_ckpt_b2_prod"
 
 echo "=== 1B 8-GPU BENCHMARK COMPLETE ==="

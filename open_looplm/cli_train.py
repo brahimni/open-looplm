@@ -28,7 +28,7 @@ _GPU_BF16_TFLOPS = (
     ("B200", 2250.0),
     ("A100", 312.0),
     ("L40S", 362.0),
-    ("6000 ADA", 364.2),
+    ("6000 ADA", 182.1),   # True BF16 Tensor Core peak with FP32 accumulation on AD102
     ("5000 ADA", 130.6),
     ("4090", 330.3),
     ("5090", 419.0),

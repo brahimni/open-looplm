@@ -266,9 +266,13 @@ class LoopTrainer:
         if fp32_accum and hasattr(self.opt, "grad_params_for_clip"):
             grad_params = self.opt.grad_params_for_clip(self.module.parameters())
             if ddp:
-                for p in grad_params:
-                    if p.grad is not None:
-                        dist.all_reduce(p.grad, op=dist.ReduceOp.AVG)
+                works = [
+                    dist.all_reduce(p.grad, op=dist.ReduceOp.AVG, async_op=True)
+                    for p in grad_params
+                    if p.grad is not None
+                ]
+                for w in works:
+                    w.wait()
         else:
             grad_params = self.module.parameters()
 

@@ -1,9 +1,12 @@
-"""Anthropic-style (~3% drop rate) pretraining misalignment data filter.
+"""Hybrid lexical + hashed-classifier pretraining misalignment data filter.
 
-Implements recall-focused pretraining filtering motivated by Anthropic (Dec 2026),
-"Pretraining Data Can Play a Large Role in Misalignment": removing ~3% of
-pretraining tokens across five misalignment-contributing risk categories yields
-~60-75% reduction in spontaneous misaligned behavior with negligible capability loss.
+Implements two-stage pretraining risk filtering across five categories
+(prompt injection, data poisoning, safety eval leaks, AI control/scheming, and
+misaligned/harmful transcripts). Empirical audits (`v1 -> v2`, Section 4.4 of
+the accompanying manuscript) showed that naive quantile calibration at ~3% on
+format-imbalanced negatives causes severe benign false positives on math, code,
+and chat text; production ingestion therefore uses lexical-only filtering on
+math/code and a format-matched calibrated classifier (`v2`) on prose/web domains.
 
 Five targeted risk categories:
   1. `prompt_injection`: direct/indirect prompt injections, jailbreaks (DAN, system-prompt

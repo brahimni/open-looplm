@@ -26,10 +26,10 @@ from open_looplm import LoopLM, load_checkpoint_model
 from src.eval.bpb_eval import evaluate_bpb
 
 
-def load_model_from_ckpt(ckpt_path: Path, device: str) -> tuple[LoopLM, dict]:
+def load_model_from_ckpt(ckpt_path: Path, device: str, *, use_fp8: bool | None = None) -> tuple[LoopLM, dict]:
     dev = torch.device(device if (device != "cuda" or torch.cuda.is_available()) else "cpu")
     dtype = torch.bfloat16 if dev.type == "cuda" else torch.float32
-    return load_checkpoint_model(ckpt_path, device=dev, dtype=dtype, use_fp8=None)
+    return load_checkpoint_model(ckpt_path, device=dev, dtype=dtype, use_fp8=use_fp8)
 
 
 def paired_bootstrap_bpb_diff(
@@ -84,6 +84,7 @@ def main() -> None:
     p.add_argument("--max-seq-len", type=int, default=2048)
     p.add_argument("--window-mode", default="truncate", choices=["truncate", "sliding"])
     p.add_argument("--n-boot", type=int, default=10_000)
+    p.add_argument("--disable-fp8", action="store_true", help="Evaluate FP8-trained weights in BF16 (removes eval-time FP8 shift)")
     p.add_argument("--device", default="cuda")
     p.add_argument("--output-json", default=None)
     args = p.parse_args()
@@ -96,7 +97,7 @@ def main() -> None:
         pth = Path(path_str)
         if pth.suffix == ".json":
             return json.loads(pth.read_text(encoding="utf-8"))
-        model, ckpt = load_model_from_ckpt(pth, args.device)
+        model, ckpt = load_model_from_ckpt(pth, args.device, use_fp8=(False if args.disable_fp8 else None))
         res = evaluate_bpb(
             model,
             tok,

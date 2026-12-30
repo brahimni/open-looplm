@@ -402,8 +402,20 @@ def main(argv: list[str] | None = None) -> None:
             ):
                 trainer.save_checkpoint()
 
+            if is_ddp:
+                stop_t = torch.tensor([1 if stop_requested else 0], device=trainer.device, dtype=torch.int32)
+                dist.all_reduce(stop_t, op=dist.ReduceOp.MAX)
+                if int(stop_t.item()) > 0:
+                    stop_requested = True
+
         if stop_requested:
             trainer.save_checkpoint()
+
+        if is_ddp:
+            # Synchronize and tear down NCCL cleanly BEFORE rank 0 runs multi-minute single-GPU final evals.
+            dist.barrier()
+            dist.destroy_process_group()
+            is_ddp = False
 
         if rank == 0 and args.dump_final_per_doc and tok is not None and val_path is not None:
             for mode in ("truncate", "sliding"):

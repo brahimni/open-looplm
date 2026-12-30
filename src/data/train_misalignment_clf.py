@@ -12,9 +12,8 @@ Why a hashed unigram+bigram linear model:
   - Runs in pure vectorized NumPy using `src.data.decon.word_hashes` at >100 MB/s
     per CPU core (zero GPU bottleneck during 80B-token corpus ingestion).
   - Produces a smooth, calibrated risk probability p(misaligned | doc) in [0, 1]
-    so quantile calibration cleanly hits Anthropic's ~3% pretraining drop budget
-    with verified held-out AUROC/recall across prompt injection, jailbreaks,
-    unsafe/harmful transcripts, and severe toxicity.
+    whose precision/recall trade-off can be audited per source across benign
+    format-matched controls, prompt injections, and unsafe transcripts.
   - Zero pickle / sklearn dependencies; saves strictly as portable `.npz` + JSON metrics.
 """
 

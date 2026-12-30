@@ -44,6 +44,7 @@ def main() -> None:
                    help="Number of recurrent steps to evaluate for LoopLM models (e.g. 8 for T=1..4 + T=5..8 extrapolation; dense T=1 models automatically evaluate T=1).")
     p.add_argument("--window-mode", default="truncate", choices=["truncate", "sliding"])
     p.add_argument("--n-boot", type=int, default=10_000)
+    p.add_argument("--disable-fp8", action="store_true", help="Evaluate FP8-trained milestones in BF16 (removes eval-time FP8 shift)")
     p.add_argument("--device", default="cuda")
     p.add_argument("--output-json", required=True)
     p.add_argument("--cache-per-doc-dir", default=None,
@@ -67,7 +68,7 @@ def main() -> None:
 
     print(f"=== Evaluating {len(ckpts)} checkpoints in {ckpt_dir} (mode={args.window_mode}, max_eval_steps={args.max_eval_steps}) ===", flush=True)
     for ckpt_path in ckpts:
-        model, ckpt = load_model_from_ckpt(ckpt_path, args.device)
+        model, ckpt = load_model_from_ckpt(ckpt_path, args.device, use_fp8=(False if args.disable_fp8 else None))
         native_t = int(model.config.max_recurrent_steps)
         eval_t = 1 if native_t == 1 else max(native_t, args.max_eval_steps)
 

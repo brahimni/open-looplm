@@ -238,6 +238,21 @@ def test_lr_schedules_and_checkpoint_roundtrip(tmp_path: Path):
     assert meta["weights_only"] is True and meta["step"] == 3
     assert len(m_ms(b[:, :-1], compute_logits=True).logits) == 4
 
+    # Verify qk_norm + beta_kl_final end-to-end training & generation
+    cfg_qk = _tiny_cfg(qk_norm=True)
+    tr_qk = LoopTrainer(
+        cfg_qk,
+        TrainConfig(
+            max_steps=4, warmup_steps=1, decay_steps=2, beta_kl=0.10, beta_kl_final=0.05,
+            grad_accum_steps=1, bf16_params=False, use_amp=False, use_fused_ce=False, device="cpu",
+        ),
+    )
+    for _ in range(4):
+        assert tr_qk.micro_step(b).stepped is True
+    assert tr_qk.active_beta_kl == pytest.approx(0.05)
+    g_qk, _ = tr_qk.core.eval().generate(b[:, :6], max_new_tokens=3, temperature=0.0, kv_cache_mode="last_step")
+    assert g_qk.shape == (2, 9)
+
 
 def test_eval_wrapper_clis_and_registry(tmp_path: Path):
     class _DummyTok:

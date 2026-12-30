@@ -65,7 +65,25 @@ def _collect_provenance(manifest_path: str | None, val_path: str | None) -> dict
         ).decode().strip()
         git_dirty = bool(dirty_out)
     except Exception:
-        pass
+        head_file = repo_root / ".git" / "HEAD"
+        if head_file.is_file():
+            head = head_file.read_text().strip()
+            if head.startswith("ref: "):
+                ref = head[5:].strip()
+                git_branch = ref.rsplit("/", 1)[-1]
+                ref_file = repo_root / ".git" / ref
+                if ref_file.is_file():
+                    git_sha = ref_file.read_text().strip()
+                else:
+                    packed = repo_root / ".git" / "packed-refs"
+                    if packed.is_file():
+                        for line in packed.read_text().splitlines():
+                            if not line.startswith("#") and line.endswith(f" {ref}"):
+                                git_sha = line.split()[0]
+                                break
+            elif len(head) >= 7:
+                git_sha = head
+                git_branch = "HEAD"
 
     def _sha256(path_str: str | None) -> str | None:
         if not path_str:

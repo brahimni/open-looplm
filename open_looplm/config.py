@@ -97,71 +97,77 @@ class LoopLMConfig:
     # ── Canonical scaling presets ─────────────────────────────────────────────
 
     @classmethod
+    def _build_preset(cls, defaults: dict, overrides: dict) -> "LoopLMConfig":
+        merged = dict(defaults)
+        merged.update(overrides)
+        return cls(**merged)
+
+    @classmethod
     def small(cls, **kwargs) -> "LoopLMConfig":
-        return cls(
+        return cls._build_preset(dict(
             vocab_size=49_152, hidden_size=768, num_layers=6, num_heads=12,
             intermediate_size=2048, max_seq_len=2048, max_recurrent_steps=4,
-            beta_kl=0.1, **kwargs,
-        )
+            beta_kl=0.1,
+        ), kwargs)
 
     @classmethod
     def looplm_60m_core(cls, **kwargs) -> "LoopLMConfig":
         """58.03M non-emb / 89.49M total / 232.12M N_eff_non_emb (T=4), head_dim=128."""
-        return cls(
+        return cls._build_preset(dict(
             vocab_size=49_152, hidden_size=640, num_layers=12, num_heads=5,
             intermediate_size=1664, max_seq_len=2048, max_recurrent_steps=4,
-            beta_kl=0.15, **kwargs,
-        )
+            beta_kl=0.15,
+        ), kwargs)
 
     @classmethod
     def looplm_220m_core(cls, **kwargs) -> "LoopLMConfig":
         """199.30M non-emb / 249.63M total / 797.18M N_eff_non_emb (T=4), head_dim=128."""
-        return cls(
+        return cls._build_preset(dict(
             vocab_size=49_152, hidden_size=1024, num_layers=16, num_heads=8,
             intermediate_size=2688, max_seq_len=2048, max_recurrent_steps=4,
-            beta_kl=0.15, **kwargs,
-        )
+            beta_kl=0.15,
+        ), kwargs)
 
     @classmethod
     def looplm_145m(cls, **kwargs) -> "LoopLMConfig":
-        return cls(
+        return cls._build_preset(dict(
             vocab_size=49_152, hidden_size=768, num_layers=16, num_heads=12,
             intermediate_size=1920, max_seq_len=2048, max_recurrent_steps=4,
-            beta_kl=0.15, **kwargs,
-        )
+            beta_kl=0.15,
+        ), kwargs)
 
     @classmethod
     def looplm_500m(cls, **kwargs) -> "LoopLMConfig":
-        return cls(
+        return cls._build_preset(dict(
             vocab_size=49_152, hidden_size=1280, num_layers=24, num_heads=10,
             intermediate_size=3072, max_seq_len=2048, max_recurrent_steps=4,
-            beta_kl=0.15, **kwargs,
-        )
+            beta_kl=0.15,
+        ), kwargs)
 
     @classmethod
     def looplm_1b(cls, **kwargs) -> "LoopLMConfig":
         """936.03M non-emb / 1024.11M total / 3744.10M N_eff_non_emb (T=4), head_dim=128."""
-        return cls(
+        return cls._build_preset(dict(
             vocab_size=49_152, hidden_size=1792, num_layers=24, num_heads=14,
             intermediate_size=4864, max_seq_len=2048, max_recurrent_steps=4,
-            beta_kl=0.15, **kwargs,
-        )
+            beta_kl=0.15,
+        ), kwargs)
 
     @classmethod
     def ouro_1_4b(cls, **kwargs) -> "LoopLMConfig":
-        return cls(
+        return cls._build_preset(dict(
             vocab_size=49_152, hidden_size=2048, num_layers=24, num_heads=16,
             intermediate_size=5504, max_seq_len=4096, max_recurrent_steps=4,
-            beta_kl=0.1, **kwargs,
-        )
+            beta_kl=0.1,
+        ), kwargs)
 
     @classmethod
     def ouro_2_6b(cls, **kwargs) -> "LoopLMConfig":
-        return cls(
+        return cls._build_preset(dict(
             vocab_size=49_152, hidden_size=2048, num_layers=48, num_heads=16,
             intermediate_size=5504, max_seq_len=4096, max_recurrent_steps=4,
-            beta_kl=0.1, **kwargs,
-        )
+            beta_kl=0.1,
+        ), kwargs)
 
 
 PRESETS = {

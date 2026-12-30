@@ -257,6 +257,15 @@ def test_eval_wrapper_clis_and_registry(tmp_path: Path):
     for exp_id, spec in EXPERIMENTS.items():
         parsed = p_train(spec.to_cli_args()[3:])
         assert parsed.exp_id == exp_id and parsed.preset == spec.preset
+        built = PRESETS[parsed.preset](
+            vocab_size=parsed.vocab_size,
+            max_seq_len=parsed.seq_len,
+            max_recurrent_steps=parsed.num_steps,
+            beta_kl=parsed.beta_kl,
+            norm_type=parsed.norm_type,
+            use_fp8=parsed.use_fp8,
+        )
+        assert built.max_recurrent_steps == spec.num_steps and built.vocab_size == 49_152
 
     dummy_m = tmp_path / "manifest.json"
     dummy_m.write_text('{"shards": []}')

@@ -131,6 +131,7 @@ class TrainConfig:
     max_steps: int = 15_260
     grad_accum_steps: int = 8
     beta_kl: float = 0.10
+    beta_kl_final: float | None = None
     num_recurrent_steps: int | None = None
     loop_curriculum_steps: int = 0
     loop_curriculum_t: int = 2
@@ -203,6 +204,18 @@ class LoopTrainer:
             return min(full_t, max(1, self.cfg.loop_curriculum_t))
         return full_t
 
+    @property
+    def active_beta_kl(self) -> float:
+        """Current uniform-exit KL weight (supports linear WSD cooldown when `beta_kl_final` is set)."""
+        if self.cfg.beta_kl_final is None:
+            return float(self.cfg.beta_kl)
+        cd = self.cfg.decay_steps if self.cfg.decay_steps > 0 else max(1, int(0.1 * self.cfg.max_steps))
+        start = max(self.cfg.warmup_steps, self.cfg.max_steps - cd)
+        if self.step < start:
+            return float(self.cfg.beta_kl)
+        frac = min(1.0, max(0.0, (self.step - start) / max(1, self.cfg.max_steps - start)))
+        return float(self.cfg.beta_kl) + (float(self.cfg.beta_kl_final) - float(self.cfg.beta_kl)) * frac
+
     def _apply_lr(self) -> float:
         factor = lr_factor(
             self.step,
@@ -236,6 +249,7 @@ class LoopTrainer:
 
         with sync_guard:
             with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=autocast_on):
+                cur_beta_kl = self.active_beta_kl
                 if self.cfg.use_fused_ce:
                     res = self.module(inp, num_steps=loops, compute_logits=False)
                     assert res.hidden_states is not None
@@ -244,14 +258,14 @@ class LoopTrainer:
                         self.core.unembed.weight,
                         res.exit_lambdas,
                         tgt,
-                        beta_kl=self.cfg.beta_kl,
+                        beta_kl=cur_beta_kl,
                         chunk_size=self.cfg.ce_chunk_size,
                     )
                 else:
                     res = self.module(inp, num_steps=loops, compute_logits=True)
                     assert res.logits is not None
                     loss, metrics = stage1_loss(
-                        res.logits, res.exit_lambdas, tgt, beta_kl=self.cfg.beta_kl
+                        res.logits, res.exit_lambdas, tgt, beta_kl=cur_beta_kl
                     )
             (loss / accum).backward()
 

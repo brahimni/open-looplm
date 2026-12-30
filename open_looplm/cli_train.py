@@ -139,6 +139,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--min-lr-ratio", type=float, default=0.1)
     p.add_argument("--max-steps", type=int, default=15_260)
     p.add_argument("--beta-kl", type=float, default=0.10)
+    p.add_argument("--beta-kl-final", type=float, default=None)
     p.add_argument("--loop-curriculum-steps", type=int, default=0)
     p.add_argument("--loop-curriculum-t", type=int, default=2)
 
@@ -233,6 +234,7 @@ def main(argv: list[str] | None = None) -> None:
         max_steps=args.max_steps,
         grad_accum_steps=args.grad_accum,
         beta_kl=args.beta_kl,
+        beta_kl_final=args.beta_kl_final,
         num_recurrent_steps=args.num_steps,
         loop_curriculum_steps=args.loop_curriculum_steps,
         loop_curriculum_t=args.loop_curriculum_t,
@@ -344,6 +346,7 @@ def main(argv: list[str] | None = None) -> None:
                     "avg_exit_step": float(m.expected_depth.item()),
                     "grad_norm": float(res_step.grad_norm.item()) if res_step.grad_norm is not None else 0.0,
                     "lr": float(trainer.opt.param_groups[-1]["lr"]),
+                    "beta_kl": float(trainer.active_beta_kl),
                     "tok_s": tok_s,
                     "tok_s_per_gpu": tok_s / world_size,
                     "mfu": mfu,

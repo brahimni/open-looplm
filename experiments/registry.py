@@ -46,11 +46,14 @@ class ExperimentSpec:
     optimizer: str = "muon"
     lr: float = 6e-4
     beta_kl: float = 0.1
+    beta_kl_final: float | None = None
     norm_type: str = "sandwich"
+    qk_norm: bool = False
     use_fp8: bool = True
     fp32_grad_accum: bool = False
     mixture: str = "mix_a_marin_balanced"
     seed: int = 42
+    gpus: int = 1
     loop_curriculum_steps: int = 0
     loop_curriculum_t: int = 2
     milestone_steps: tuple[int, ...] = ()
@@ -92,6 +95,10 @@ class ExperimentSpec:
             "--keep-last-k", "2",
             "--output-dir", f"{output_root}/{self.exp_id}",
         ]
+        if self.beta_kl_final is not None:
+            args += ["--beta-kl-final", f"{self.beta_kl_final:g}"]
+        if self.qk_norm:
+            args.append("--qk-norm")
         if self.use_fp8:
             args.append("--use-fp8")
         if self.fp32_grad_accum:
@@ -209,7 +216,22 @@ EXPERIMENTS: dict[str, ExperimentSpec] = {
             beta_kl=0.1,
             milestone_steps=RQ2_60M_T4_MILESTONES,
         ),
-        # ── EXP-003: 60m_core 3-Mix Screen & Loop Curriculum Gate ────────────
+        ExperimentSpec(
+            exp_id="EXP-002d-rq1-60m-t4-4b-hightpp",
+            rq="RQ1/RQ2",
+            title="High-TPP 60m_core T=4 LoopLM (4.00B tok = 68.9 unique TPP) vs EXP-002c",
+            hypothesis="Tests whether T=4 looping opens a decisive same-token advantage over T=1 (EXP-002c, 0.9682) once unique parameters saturate at 68.9 TPP.",
+            decision_rule="Quantifies same-token T=4 vs T=1 delta at 68.9 TPP across all 13 token-matched milestones; informs 1B token-vs-loop allocation.",
+            num_steps=4,
+            max_steps=61_040,
+            gpus=4,
+            batch_size=4,
+            grad_accum=2,  # 4 GPUs x B=4 x accum=2 x 2048 = exact 65,536 global batch matching EXP-002c
+            beta_kl=0.1,
+            milestone_steps=RQ2_60M_T1_FLOP_MILESTONES,
+            notes="Launch with train_rtx8.sbatch --workers 4 to match EXP-002c global batch (65,536 tok/step) in ~8h.",
+        ),
+        # ── EXP-003: 60m_core 3-Mix Screen & Loop Curriculum / Arch Gates ────
         ExperimentSpec(
             exp_id="EXP-003a-60m-mix-b-reasoning",
             rq="RQ1",
@@ -236,6 +258,25 @@ EXPERIMENTS: dict[str, ExperimentSpec] = {
             loop_curriculum_t=2,
             milestone_steps=RQ2_60M_T4_MILESTONES,
         ),
+        ExperimentSpec(
+            exp_id="EXP-003d-60m-beta-cooldown",
+            rq="RQ3",
+            title="WSD beta_kl linear cooldown (0.10 -> 0.05) to sharpen T=4 vs T=3",
+            hypothesis="Relaxing uniform-exit KL pressure during WSD decay eliminates the Stage-I T=3 > T=4 gap (~0.0007 BPB) and lowers final BPB.",
+            decision_rule="Adopt beta_kl 0.10->0.05 cooldown on 220m/1B if overall BPB beats EXP-002a-v2 with 95% CI excluding 0 and T=4 <= T=3.",
+            beta_kl=0.1,
+            beta_kl_final=0.05,
+            milestone_steps=RQ2_60M_T4_MILESTONES,
+        ),
+        ExperimentSpec(
+            exp_id="EXP-003e-60m-qknorm",
+            rq="RQ3",
+            title="Fused Triton per-head QK-RMSNorm on 60m_core T=4 LoopLM",
+            hypothesis="Per-head QK-RMSNorm stabilizes recurrent attention logits across T=4 loops and improves validation BPB.",
+            decision_rule="Enable --qk-norm on 220m/1B if validation BPB beats EXP-002a-v2 with 95% CI excluding 0.",
+            beta_kl=0.1,
+            qk_norm=True,
+        ),
         # ── EXP-004: 220m_core Scaling Rung (4.00B tok, Chinchilla 20 TPP) ───
         ExperimentSpec(
             exp_id="EXP-004a-220m-t4-4b",
@@ -246,6 +287,22 @@ EXPERIMENTS: dict[str, ExperimentSpec] = {
             preset="220m_core",
             num_steps=4,
             max_steps=30_518,  # at global batch 131,072 tok/step (8 GPUs x B=2 x accum=4) = 4.00B tok
+            gpus=8,
+            batch_size=2,
+            grad_accum=4,
+            lr=4e-4,
+            milestone_steps=(200, 500, 1000, 2500, 5000, 10000, 15000, 20000, 25000, 30518),
+        ),
+        ExperimentSpec(
+            exp_id="EXP-004b-220m-t1-same-tok-4b",
+            rq="RQ1/RQ2",
+            title="Control 1a at 220m_core: T=1 dense, same-param same-token (4.00B tok)",
+            hypothesis="Tests whether T=4 looping's same-token gain over T=1 widens from 60m_core (-0.0020 BPB) to 220m_core at matched 20 unique TPP.",
+            decision_rule="Pairs 1-to-1 with EXP-004a across all 10 milestones to verify scale dependence of RQ1/RQ2.",
+            preset="220m_core",
+            num_steps=1,
+            max_steps=30_518,
+            gpus=8,
             batch_size=2,
             grad_accum=4,
             lr=4e-4,

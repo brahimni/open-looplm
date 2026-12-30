@@ -179,6 +179,21 @@ def test_lr_schedules_and_checkpoint_roundtrip(tmp_path: Path):
     assert lr_factor(100, schedule="wsd_cosine", total_steps=100, warmup=10, cooldown=20) == pytest.approx(0.1)
 
     cfg = _tiny_cfg()
+    tr_b = LoopTrainer(
+        cfg,
+        TrainConfig(
+            max_steps=100, warmup_steps=10, decay_steps=20, beta_kl=0.10, beta_kl_final=0.05,
+            bf16_params=False, use_amp=False, use_fused_ce=False, device="cpu",
+        ),
+    )
+    tr_b.step = 0
+    assert tr_b.active_beta_kl == pytest.approx(0.10)
+    tr_b.step = 79
+    assert tr_b.active_beta_kl == pytest.approx(0.10)
+    tr_b.step = 90
+    assert tr_b.active_beta_kl == pytest.approx(0.075)
+    tr_b.step = 100
+    assert tr_b.active_beta_kl == pytest.approx(0.05)
     ckpt_dir = tmp_path / "run" / "checkpoints"
     tr = LoopTrainer(
         cfg,
@@ -263,9 +278,12 @@ def test_eval_wrapper_clis_and_registry(tmp_path: Path):
             max_recurrent_steps=parsed.num_steps,
             beta_kl=parsed.beta_kl,
             norm_type=parsed.norm_type,
+            qk_norm=parsed.qk_norm,
             use_fp8=parsed.use_fp8,
         )
         assert built.max_recurrent_steps == spec.num_steps and built.vocab_size == 49_152
+        assert built.qk_norm == spec.qk_norm
+        assert parsed.beta_kl_final == spec.beta_kl_final
 
     dummy_m = tmp_path / "manifest.json"
     dummy_m.write_text('{"shards": []}')

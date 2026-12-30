@@ -36,6 +36,8 @@ OPTIMIZER="${OPTIMIZER:-muon}"           # adamw | muon | dion2
 LR="${LR:-6e-4}"
 MUON_LR="${MUON_LR:-}"
 BETA_KL="${BETA_KL:-0.1}"
+BETA_KL_FINAL="${BETA_KL_FINAL:-}"
+QK_NORM="${QK_NORM:-0}"                  # 0 | 1
 USE_FP8="${USE_FP8:-1}"                  # 1 | 0
 FP32_GA="${FP32_GA:-0}"                  # 0 | 1
 NO_AFFINE="${NO_AFFINE:-0}"              # 0 | 1
@@ -94,6 +96,12 @@ if [[ -n "${EXP_ID}" ]]; then
 fi
 if [[ -n "${MUON_LR}" ]]; then
   ARGS+=(--muon-lr "${MUON_LR}")
+fi
+if [[ -n "${BETA_KL_FINAL}" ]]; then
+  ARGS+=(--beta-kl-final "${BETA_KL_FINAL}")
+fi
+if [[ "${QK_NORM}" == "1" ]]; then
+  ARGS+=(--qk-norm)
 fi
 if [[ "${USE_FP8}" == "1" ]]; then
   ARGS+=(--use-fp8)

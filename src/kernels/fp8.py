@@ -155,6 +155,7 @@ class _FP8LinearCachedFn(torch.autograd.Function):
         return dx, dw, dbias, None, None, None
 
 
+@torch.compiler.disable
 def fp8_linear(
     x: torch.Tensor, weight: torch.Tensor, bias: torch.Tensor | None = None
 ) -> torch.Tensor:
@@ -197,6 +198,7 @@ class FP8Linear(nn.Linear):
         self._fp8_cache = (_FP8_CACHE_EPOCH, w_ver, w_ptr, qw_row, qw_t, sw)
         return qw_row, qw_t, sw
 
+    @torch.compiler.disable
     def forward(self, input: torch.Tensor) -> torch.Tensor:
         qw_row, qw_t, sw = self._get_cached_qw()
         return _FP8LinearCachedFn.apply(input, self.weight, self.bias, qw_row, qw_t, sw)

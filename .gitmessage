@@ -1,0 +1,13 @@
+[<EXP-ID or AREA>][<RQ or FIX>] Short imperative summary (<=72 chars)
+
+Hypothesis / Motivation:
+  Why this code change or experiment is needed (preregistered goal or bug root cause).
+
+Scope & Reproducibility:
+  - Recipe / Entrypoint:
+  - Frozen Manifest SHA-256:
+  - Tests / Verification:
+
+Evidence & Decision (incl. negative results / caveats):
+  - Observed metrics / 95% CIs (or "Pending run <job_id>"):
+  - Decision: [KEEP | DROP | PENDING | GATED]

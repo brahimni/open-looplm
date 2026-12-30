@@ -1,0 +1,27 @@
+Open-LoopLM
+Copyright (c) 2026 Ibra Niang <ibraniang998@gmail.com>
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-Party Attributions & Provenance
+-------------------------------------
+1. `Muon` by Keller Jordan et al. (https://github.com/KellerJordan/Muon), licensed
+   under the MIT License: The quintic Newton-Schulz polar orthogonalization
+   coefficients `(3.4445, -4.7750, 2.0315)` in `src/training/optim.py` follow
+   Keller Jordan's Muon implementation, with RMS scaling from Moonlight
+   (Liu et al., 2025, arXiv:2502.16982).
+2. `Dion2` (`src/training/optim.py`): Implemented independently from the submatrix
+   orthogonalized-momentum equations of Ahn et al. (2025/2026); no code was copied
+   from `microsoft/dion`.
+3. `nanochat` by Andrej Karpathy (https://github.com/karpathy/nanochat), licensed
+   under the MIT License: Inspired the compact single-file model structure and
+   pre-allocated KV-cache design patterns in `open_looplm/`.
+4. Ouro / LoopLM architecture & equations: Zhu et al. (2025), "Scaling Latent
+   Reasoning via Looped Language Models" (arXiv:2510.25741).
+5. Historical experiment provenance: Pre-cutover `60m_core` experiments
+   (Tables 8-9 and Wave-1 rigor runs of the accompanying manuscript) were run
+   in a separate archived workspace built on `rkstgr/LoopLM` (Steiger, 2026).
+   This `open-looplm` repository contains an independent implementation with a
+   pure state-dict key remapper (`open_looplm/checkpoint.py`) to load and verify
+   those archived checkpoints without shipping any upstream `rkstgr/LoopLM`
+   source files.

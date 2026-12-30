@@ -18,7 +18,8 @@ import shlex
 from dataclasses import asdict, dataclass, field
 
 FROZEN_60B_MANIFEST = "data/corpus_v1/frozen_60b_manifest.json"
-FROZEN_60B_SHA256_PREFIX = "8104ab23d1a623f3"
+FROZEN_60B_SHA256_PREFIX = "8104ab23d1a623f3"       # internal shard-list `manifest_sha256`
+FROZEN_60B_FILE_SHA256_PREFIX = "dee26b1a74a047c1"  # file SHA-256 stamped in run `config.json`
 VALIDATION_JSONL = "data/corpus_v1/validation.jsonl"
 TOKENIZER_49K = "data/corpus_v1/tokenizer_49k"
 
@@ -263,7 +264,7 @@ EXPERIMENTS: dict[str, ExperimentSpec] = {
             rq="RQ3",
             title="WSD beta_kl linear cooldown (0.10 -> 0.05) to sharpen T=4 vs T=3",
             hypothesis="Relaxing uniform-exit KL pressure during WSD decay eliminates the Stage-I T=3 > T=4 gap (~0.0007 BPB) and lowers final BPB.",
-            decision_rule="Adopt beta_kl 0.10->0.05 cooldown on 220m/1B if overall BPB beats EXP-002a-v2 with 95% CI excluding 0 and T=4 <= T=3.",
+            decision_rule="Adopt beta_kl 0.10->0.05 cooldown on 220m/1B only if overall BPB beats EXP-002a-v2 with 95% CI excluding 0 AND exceeds the 3-seed spread, with T=4 <= T=3.",
             beta_kl=0.1,
             beta_kl_final=0.05,
             milestone_steps=RQ2_60M_T4_MILESTONES,
@@ -273,9 +274,18 @@ EXPERIMENTS: dict[str, ExperimentSpec] = {
             rq="RQ3",
             title="Fused Triton per-head QK-RMSNorm on 60m_core T=4 LoopLM",
             hypothesis="Per-head QK-RMSNorm stabilizes recurrent attention logits across T=4 loops and improves validation BPB.",
-            decision_rule="Enable --qk-norm on 220m/1B if validation BPB beats EXP-002a-v2 with 95% CI excluding 0.",
+            decision_rule="Enable --qk-norm on 220m/1B only if validation BPB beats EXP-002a-v2 with 95% CI excluding 0 AND exceeds the 3-seed spread.",
             beta_kl=0.1,
             qk_norm=True,
+        ),
+        ExperimentSpec(
+            exp_id="EXP-003f-60m-beta005-const",
+            rq="RQ3",
+            title="Ouro-matched constant beta_kl=0.05 on 60m_core T=4 LoopLM",
+            hypothesis="Ouro used beta=0.05 on all T=4 stages (0.10 only at T=8); constant 0.05 tests whether lower uniform-exit penalty throughout Stage I outperforms 0.10.",
+            decision_rule="Adopt constant beta_kl=0.05 on 220m/1B only if validation BPB beats EXP-002a-v2 with 95% CI excluding 0 AND exceeds the 3-seed spread.",
+            beta_kl=0.05,
+            milestone_steps=RQ2_60M_T4_MILESTONES,
         ),
         # ── EXP-004: 220m_core Scaling Rung (4.00B tok, Chinchilla 20 TPP) ───
         ExperimentSpec(

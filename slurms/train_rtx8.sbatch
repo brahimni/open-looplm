@@ -3,7 +3,7 @@
 # Submit from repo root with cluster-specific -p <partition> --gres / --exclude flags.
 #
 # Usage:
-#   sbatch -p <partition> --gres=gpu:8 slurms/train_rtx8.sbatch --model-config 220m_core --fast --use-fp8 ...
+#   sbatch -p <partition> --gres=gpu:8 slurms/train_rtx8.sbatch --preset 220m_core --use-fp8 ...
 #SBATCH --job-name=looplm-rtx8
 #SBATCH --gres=gpu:8
 #SBATCH --cpus-per-task=48

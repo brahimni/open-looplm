@@ -3,7 +3,7 @@
 #   1. Build 13-gram + short-question benchmark decontamination index
 #   2. Reserve & freeze stratified 7-domain held-out validation set (exact SHA-256)
 #   3. Export clean, decontaminated, misalignment-filtered 2 GB sample & train 49,152-vocab BPE tokenizer
-#   4. Rolling download -> dedup -> quality -> decon -> ~3% misalignment filter -> uint16 shards -> delete raw
+#   4. Rolling download -> dedup -> quality -> decon -> v2 format-matched misalignment filter -> uint16 shards -> delete raw
 #
 # Usage:
 #   HF_HOME=/path/to/hf-cache bash scripts/run_step2_pipeline.sh [TARGET_TOKENS] [DATA_DIR]
